@@ -6,52 +6,130 @@
   <title>All work · Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("wyrd-theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">Workspace</div>
-    <nav>
-      <p class="nav-label">Production</p>
-      <a class="nav-link is-active" href="#">All work</a>
-      <a class="nav-link" href="#">Shoots</a>
-      <a class="nav-link" href="#">Post</a>
-      <a class="nav-link" href="#">Deliveries</a>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+    <div class="sidebar-top">
+      <div class="brand">Workspace</div>
+      <button class="icon-btn mobile-only" id="close-sidebar-btn" type="button" aria-label="Close navigation">
+        <span aria-hidden="true">✕</span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <p class="nav-label">10 AM Triage</p>
+      <div id="view-links" class="nav-group"></div>
 
       <p class="nav-label">Clients</p>
-      <div id="client-links"></div>
-
-      <p class="nav-label">Internal</p>
-      <a class="nav-link" href="#">Admin</a>
-      <a class="nav-link" href="#">Hiring</a>
+      <div id="client-links" class="nav-group"></div>
     </nav>
+
+    <div class="sidebar-footer">
+      <div class="today-chip">
+        <span class="today-dot" aria-hidden="true"></span>
+        <span id="today-label">Today: Nov 20, 2026</span>
+      </div>
+    </div>
   </aside>
 
-  <main class="main">
-    <header class="page-head">
-      <p class="eyebrow">Production</p>
-      <h1>All work</h1>
-      <p class="subtitle" id="subtitle"></p>
+  <div class="app-shell">
+    <header class="mobile-bar">
+      <button class="icon-btn" id="open-sidebar-btn" type="button" aria-label="Open navigation">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M2.5 4.5H15.5M2.5 9H15.5M2.5 13.5H15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <span class="mobile-brand">Workspace · All work</span>
+      <button class="icon-btn theme-toggle-btn" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
     </header>
 
-    <table class="work-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Title</th>
-          <th>Client</th>
-          <th>Brand</th>
-          <th>Type</th>
-          <th>Status</th>
-          <th>Priority</th>
-          <th>Owners</th>
-          <th>Due</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </main>
+    <main class="main">
+      <header class="page-head">
+        <div class="page-title-wrap">
+          <p class="eyebrow" id="eyebrow">Production · 10 AM Brief</p>
+          <h1>All work</h1>
+          <p class="subtitle" id="subtitle">Loading studio workload…</p>
+        </div>
+
+        <div class="head-controls">
+          <div class="state-switcher" role="group" aria-label="Dataset state">
+            <button type="button" class="state-btn is-active" data-state="normal">Normal <span class="mono-count">50</span></button>
+            <button type="button" class="state-btn" data-state="empty">Empty <span class="mono-count">0</span></button>
+            <button type="button" class="state-btn" data-state="overloaded">5× Load <span class="mono-count">250</span></button>
+          </div>
+          <button class="theme-btn desktop-only theme-toggle-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">
+            <span class="theme-icon" aria-hidden="true"></span>
+            <span class="theme-label">Theme</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="kpi-strip" id="kpi-strip" aria-label="10 AM triage summary"></section>
+
+      <section class="toolbar" aria-label="Filter and search work">
+        <div class="search-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10.75 10.75L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <input id="search-input" type="search" placeholder="Search job, ID, client, brand, or owner…" autocomplete="off">
+        </div>
+
+        <div class="filter-controls">
+          <select id="filter-client" aria-label="Filter by client">
+            <option value="all">All clients</option>
+          </select>
+          <select id="filter-owner" aria-label="Filter by owner">
+            <option value="all">All owners</option>
+          </select>
+          <select id="filter-status" aria-label="Filter by status">
+            <option value="all">All statuses</option>
+            <option value="blocked">Blocked</option>
+            <option value="client_review">Client review</option>
+            <option value="in_progress">In progress</option>
+            <option value="todo">To do</option>
+            <option value="done">Done</option>
+          </select>
+          <select id="filter-priority" aria-label="Filter by priority">
+            <option value="all">All priorities</option>
+            <option value="urgent">Urgent</option>
+            <option value="high">High</option>
+            <option value="normal">Normal</option>
+            <option value="low">Low</option>
+          </select>
+          <button id="clear-filters-btn" class="clear-btn" type="button" hidden>Reset</button>
+        </div>
+      </section>
+
+      <div class="active-filter-bar" id="active-filter-bar" hidden></div>
+
+      <section id="work-container" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="detail-drawer" id="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-head">
+      <span class="drawer-id" id="drawer-id">WRD-101</span>
+      <button class="icon-btn" id="close-drawer-btn" type="button" aria-label="Close job details">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
 
   <script type="module" src="app.js"></script>
 </body>
