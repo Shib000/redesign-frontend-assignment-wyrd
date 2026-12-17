@@ -1,26 +1,30 @@
 # Frontend assignment: "What do I do first?"
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+This repo is a redesigned **All work** screen for a production studio's work tracker (`50` jobs across `5` clients). The original flat table gave every job equal visual weight, causing late and blocked work to hide among completed and future tasks.
 
-![The starting screen](docs/starting-screen.png)
+## The 3 Questions at 10 AM
 
-All names, clients and brands in this repo are made up.
+When someone opens **All work** at 10:00 AM, they want these 3 questions answered in **under 5 seconds**:
 
-## Your task
+1. **What is overdue or blocked right now that needs immediate attention?**
+   - Answered immediately by the **Needs Attention** KPI card and the top **Needs Attention Now** group (overdue and blocked items sorted by severity and priority, with relative overdue badges like `3d late` and distinct `Blocked` indicators).
+2. **What am I (or my team) supposed to work on today and this week?**
+   - Answered by the **Due Today** KPI card + section, followed by **Upcoming & In Progress** sorted chronologically, with instant **Owner** and **Client** filters.
+3. **What is waiting on a client vs. moving forward, and which client has the most risk?**
+   - Answered by the **Waiting on Client** KPI card + section, plus live per-client active/alert counts in the sidebar so you can spot which client needs a follow-up immediately.
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+## What Was Removed, Grouped, and Moved (and Why)
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
-
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
-
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
-
-**Time:** about 5 hours in total. Take up to 5 days.
-
-**AI tools are allowed.** Add a short note on how you used them.
+- **Grouped by urgency instead of a flat 50-row table:**
+  - **Needs Attention Now** (overdue or blocked) sits at the very top, expanded by default.
+  - **Due Today** sits second so today's deadlines are never buried.
+  - **Waiting on Client** (`client_review` items not already overdue) separates external bottlenecks from internal work.
+  - **Upcoming & In Progress** holds future `in_progress` and `todo` work in chronological order.
+  - **Completed** (`done` items) is **collapsed by default** at the bottom so finished jobs don't dilute focus, while remaining 1 click away.
+- **Condensed & moved behind a click:**
+  - Merged `Client` and `Brand` into a single secondary metadata line (`Sunrise Foods · Sunrise Chai`) instead of two wide columns.
+  - Kept `Owners` as compact initials on the row (with tooltips) and moved full owner names, roles (from `data/people-and-clients.json`), full due date, and job ID details into a slide-over **Job Detail Drawer** on click.
+  - Removed non-functional placeholder sidebar links (`Admin`, `Hiring`) and turned the sidebar into real **Views** and **Client** filters with live counts.
 
 ## Run it
 
@@ -31,28 +35,15 @@ python3 -m http.server 8000
 # or: npx serve .
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+Then open `http://localhost:8000`.
 
-## The data
+## States & Features
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+- **Real data + working filters:** Reads `data/work-items.json` and `data/people-and-clients.json`, with live search, client, owner, status, priority, and quick-triage KPI filters.
+- **3 Data States:** Switchable directly from the header (`Normal · 50`, `Empty · 0`, `Overloaded · 5x / 250`).
+- **Light & Dark themes:** Respects system preference and includes a persistent theme toggle.
+- **Responsive:** Works on laptop and mobile screens (drawer navigation, 2x2 KPI strip, card layout on small screens).
 
-You may add fields if your design needs them; say which and why.
+## AI Tools Note
 
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+Built with assistance from **Antigravity (Gemini)** for UI architecture, responsive CSS token design (light/dark themes), state/filter logic, and browser verification. All design decisions, grouping rules, and data mappings were reviewed and verified against the studio dataset.
